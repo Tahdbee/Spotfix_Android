@@ -35,6 +35,16 @@ public class AuthHelper {
         return currentUser;
     }
 
+    public void restoreSession(DataCallback<User> callback) {
+        FirebaseUser firebaseUser = auth.getCurrentUser();
+        if (firebaseUser == null) {
+            currentUser = null;
+            callback.onError(R.string.error_not_logged_in);
+            return;
+        }
+        loadProfile(firebaseUser.getUid(), callback);
+    }
+
     public void login(String email, String password, DataCallback<User> callback) {
         auth.signInWithEmailAndPassword(email.trim(), password)
                 .addOnSuccessListener(result -> loadProfile(result.getUser().getUid(), callback))
@@ -42,10 +52,6 @@ public class AuthHelper {
                         e instanceof FirebaseAuthInvalidCredentialsException || e instanceof FirebaseAuthInvalidUserException
                                 ? R.string.error_login_failed
                                 : R.string.error_generic));
-    }
-
-    public void register(String name, String email, String password, String role, DataCallback<User> callback) {
-        register(name, email, password, callback);
     }
 
     public void register(String name, String email, String password, DataCallback<User> callback) {

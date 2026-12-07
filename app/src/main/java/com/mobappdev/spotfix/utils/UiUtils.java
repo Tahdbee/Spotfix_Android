@@ -31,7 +31,6 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Small UI helpers shared by all screens. */
 public final class UiUtils {
 
     /** Font for the italic accent word in titles ("Spot*Fix*", "User *Profile*"). TODO(Abyan): final font */

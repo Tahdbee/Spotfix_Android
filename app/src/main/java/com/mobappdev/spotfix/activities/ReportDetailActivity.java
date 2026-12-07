@@ -22,12 +22,7 @@ import com.mobappdev.spotfix.utils.Constants;
 import com.mobappdev.spotfix.utils.NavHelper;
 import com.mobappdev.spotfix.utils.UiUtils;
 
-/**
- * Report detail, used by BOTH roles (role-based UI):
- * - Reporter:   bottom nav, "Back to history", NO status buttons.
- * - Technician: reporter name + contact, "Start Repair" / "Mark as Completed" buttons.
- * ReportHelper.updateStatus() also checks the role, so hiding the buttons is not the only protection.
- */
+
 public class ReportDetailActivity extends AppCompatActivity {
 
     private String reportId;
@@ -88,7 +83,6 @@ public class ReportDetailActivity extends AppCompatActivity {
         TextView tvCardTitle = findViewById(R.id.tv_card_title);
         tvCardTitle.setText(isTechnician ? R.string.card_report : R.string.card_my_report);
 
-        // Role-based UI
         findViewById(R.id.row_reporter).setVisibility(isTechnician ? View.VISIBLE : View.GONE);
         findViewById(R.id.row_contact).setVisibility(isTechnician ? View.VISIBLE : View.GONE);
         View bottomNav = findViewById(R.id.bottom_nav);
@@ -112,7 +106,7 @@ public class ReportDetailActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (tvTitle != null) loadReport(); // refresh after the completion form
+        if (tvTitle != null) loadReport();
     }
 
     private void loadReport() {
@@ -161,14 +155,12 @@ public class ReportDetailActivity extends AppCompatActivity {
             // TODO(Ray): technician name + completed date are in the Figma but not in the data contract yet
         }
 
-        // Status buttons: technicians only, and only the NEXT step is shown
         if (isTechnician) {
             btnStartRepair.setVisibility(Constants.STATUS_SUBMITTED.equals(report.getStatus()) ? View.VISIBLE : View.GONE);
             btnMarkCompleted.setVisibility(Constants.STATUS_IN_PROGRESS.equals(report.getStatus()) ? View.VISIBLE : View.GONE);
         }
     }
 
-    /** Sent -> In progress -> Done. Reached steps get a filled navy dot and solid line. */
     private void bindStepper(String status) {
         int reached = 0;
         if (Constants.STATUS_IN_PROGRESS.equals(status)) reached = 1;

@@ -21,12 +21,7 @@ import com.mobappdev.spotfix.utils.UiUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Shows a list of reports. One adapter, three looks:
- * - MODE_HOME:       big card (Reporter Home)
- * - MODE_HISTORY:    card with thumbnail + urgency tag (My Reports)
- * - MODE_TECHNICIAN: like History, plus reporter name, and "submitted" reports are highlighted
- */
+
 public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ViewHolder> {
 
     public static final int MODE_HOME = 0;
@@ -46,7 +41,6 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ViewHolder
         this.listener = listener;
     }
 
-    /** Replaces the whole list. */
     public void submitList(List<Report> reports) {
         items.clear();
         items.addAll(reports);
@@ -83,7 +77,6 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ViewHolder
         if (mode == MODE_TECHNICIAN) {
             holder.tvReporter.setVisibility(View.VISIBLE);
             holder.tvReporter.setText(context.getString(R.string.reported_by, report.getReporterName()));
-            // Highlight reports nobody has started yet, so they are not missed
             boolean isNew = Constants.STATUS_SUBMITTED.equals(report.getStatus());
             holder.card.setStrokeWidth(isNew
                     ? context.getResources().getDimensionPixelSize(R.dimen.stroke_highlight) : 0);
@@ -106,7 +99,6 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ViewHolder
         final TextView tvTime;
         final TextView tvTitle;
         final TextView tvStatus;
-        // Only in some layouts (may be null)
         final TextView tvLocation;
         final TextView tvPriority;
         final TextView tvReporter;

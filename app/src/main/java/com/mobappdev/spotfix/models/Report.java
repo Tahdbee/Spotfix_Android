@@ -13,8 +13,8 @@ public class Report {
     private String building;
     private String room;
     private String location;
-    private String urgency;         // Constants.URGENCY_*
-    private String status;          // Constants.STATUS_*
+    private String urgency;
+    private String status;
     private String photoUrl;
     private String reporterId;
     private String reporterName;

@@ -26,7 +26,6 @@ import com.mobappdev.spotfix.utils.UiUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Technician home: every report, most urgent first; "submitted" ones are highlighted. */
 public class TechnicianHomeActivity extends AppCompatActivity {
 
     private List<Report> allReports = new ArrayList<>();

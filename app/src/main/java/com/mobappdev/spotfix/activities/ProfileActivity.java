@@ -11,7 +11,6 @@ import com.mobappdev.spotfix.models.User;
 import com.mobappdev.spotfix.utils.NavHelper;
 import com.mobappdev.spotfix.utils.UiUtils;
 
-/** "User Profile": avatar, name, role, info card, Log Out. */
 public class ProfileActivity extends AppCompatActivity {
 
     @Override

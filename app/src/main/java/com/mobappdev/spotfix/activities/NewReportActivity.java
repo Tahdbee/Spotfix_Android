@@ -28,7 +28,6 @@ import com.mobappdev.spotfix.utils.PhotoPickerController;
 import com.mobappdev.spotfix.utils.UiUtils;
 import com.mobappdev.spotfix.utils.Validator;
 
-/** "Report a Problem" form. New reports always start as "submitted". */
 public class NewReportActivity extends AppCompatActivity {
 
     private Spinner spinnerCategory;
@@ -80,7 +79,6 @@ public class NewReportActivity extends AppCompatActivity {
         setUpSpinner(spinnerCategory, R.array.category_options);
         setUpSpinner(spinnerBuilding, R.array.building_options);
 
-        // Live "68 / 10 min characters" counter
         updateCounter();
         etDescription.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -90,7 +88,6 @@ public class NewReportActivity extends AppCompatActivity {
             }
         });
 
-        // Clear an error as soon as the user fixes that field
         rgUrgency.setOnCheckedChangeListener((group, checkedId) -> UiUtils.showError(tvUrgencyError, 0));
         cbConfirm.setOnCheckedChangeListener((button, checked) -> {
             if (checked) UiUtils.showError(tvConfirmError, 0);
@@ -114,7 +111,6 @@ public class NewReportActivity extends AppCompatActivity {
     private void attemptSubmit() {
         boolean ok = true;
 
-        // Category + building: position 0 is the "Select ..." placeholder
         if (spinnerCategory.getSelectedItemPosition() == 0) {
             UiUtils.showError(tvCategoryError, R.string.error_category_required);
             ok = false;

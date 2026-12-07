@@ -18,7 +18,6 @@ import com.mobappdev.spotfix.utils.NavHelper;
 import com.mobappdev.spotfix.utils.UiUtils;
 import com.mobappdev.spotfix.utils.Validator;
 
-/** Login screen, shared by reporters and technicians. */
 public class LoginActivity extends AppCompatActivity {
 
     private TextInputLayout tilEmail;

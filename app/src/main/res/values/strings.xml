@@ -23,7 +23,6 @@
     <string name="hint_confirm_password">Re-enter your password</string>
     <string name="btn_login">Log In</string>
     <string name="btn_signup">Sign Up</string>
-    <!-- TODO: remove this hint once real Firebase accounts exist -->
     <string name="login_demo_hint">Demo accounts (password 12345678):\nreporter@spotfix.test · technician@spotfix.test</string>
 
     <!-- Validation errors -->
@@ -118,7 +117,6 @@
     <!-- Profile -->
     <string name="profile_title">User Profile</string>
     <string name="profile_title_accent">Profile</string>
-    <string name="label_role">Role</string>
     <string name="btn_logout">Log Out</string>
 
     <!-- Report detail -->

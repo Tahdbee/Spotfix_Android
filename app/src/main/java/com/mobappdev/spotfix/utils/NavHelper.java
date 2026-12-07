@@ -16,13 +16,11 @@ import com.mobappdev.spotfix.activities.ReporterHomeActivity;
 import com.mobappdev.spotfix.activities.TechnicianHomeActivity;
 import com.mobappdev.spotfix.models.User;
 
-/** Screen-to-screen navigation (Intents) in one place. */
 public final class NavHelper {
 
     private NavHelper() {
     }
 
-    /** After login/register: open the right home screen for the user's role and clear the back stack. */
     public static void openHomeFor(Activity from, User user) {
         Class<?> target = user.isTechnician() ? TechnicianHomeActivity.class : ReporterHomeActivity.class;
         Intent intent = new Intent(from, target);
@@ -31,7 +29,6 @@ public final class NavHelper {
         from.finish();
     }
 
-    /** Logout or session lost: go to Login and clear the back stack. */
     public static void openLogin(Activity from) {
         Intent intent = new Intent(from, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -52,14 +49,13 @@ public final class NavHelper {
         nav.setOnItemSelectedListener(item -> {
             if (item.getItemId() == selectedItem) return true;
             openTab(activity, item);
-            return false; // keep this screen's tab highlighted (matters when we come Back to it)
+            return false;
         });
         nav.setOnItemReselectedListener(item -> {
             if (!isTabScreen) openTab(activity, item);
         });
     }
 
-    /** Opens a reporter tab. Home stays at the bottom of the back stack, so Back returns to Home. */
     public static void openTab(Activity from, @IdRes int itemId) {
         Class<?> target;
         if (itemId == R.id.nav_new_report) {

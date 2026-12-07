@@ -2,7 +2,6 @@ package com.mobappdev.spotfix.utils;
 
 import android.util.Patterns;
 
-/** Simple form checks. Each method returns true when the value is OK. */
 public final class Validator {
 
     private Validator() {

@@ -93,7 +93,23 @@ public class ReportHelper {
         report.setReporterName(user.getName());
         report.setReporterEmail(user.getEmail());
         report.setCreatedAt(new Date());
-        complaints.add(report)
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("title", report.getTitle());
+        data.put("description", report.getDescription());
+        data.put("category", report.getCategory());
+        data.put("building", report.getBuilding());
+        data.put("room", report.getRoom());
+        data.put("location", report.getLocation());
+        data.put("urgency", report.getUrgency());
+        data.put("status", report.getStatus());
+        data.put("photoUrl", report.getPhotoUrl());
+        data.put("reporterId", report.getReporterId());
+        data.put("reporterName", report.getReporterName());
+        data.put("reporterEmail", report.getReporterEmail());
+        data.put("createdAt", report.getCreatedAt());
+
+        complaints.add(data)
                 .addOnSuccessListener(ref -> {
                     report.setId(ref.getId());
                     callback.onSuccess(report);
