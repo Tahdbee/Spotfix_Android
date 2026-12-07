@@ -1,14 +1,5 @@
 # SpotFix — QA Test Scenarios
 
-Test on a **real phone**. Fill in "Actual", "Status" and "Notes" after each run.
-
-Demo accounts (fake data layer, until Firebase is connected). Password for all: `12345678`
-- Reporter: `reporter@spotfix.test`
-- Second reporter: `other@spotfix.test`
-- Technician: `technician@spotfix.test`
-
-> The fake data resets every time the app is fully closed.
-
 | ID | Scenario | Steps | Expected | Actual | Status | Notes |
 |---|---|---|---|---|---|---|
 | TC01 | Register with empty fields | Sign Up tab → tap Sign Up with all fields empty | "This field is required" on every field | | | |
