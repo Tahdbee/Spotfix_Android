@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.FirebaseAuth;
 import com.mobappdev.spotfix.R;
 import com.mobappdev.spotfix.data.AuthHelper;
 import com.mobappdev.spotfix.data.DataCallback;
@@ -51,7 +52,6 @@ public class RegisterActivity extends AppCompatActivity {
         etConfirm = findViewById(R.id.et_confirm_password);
         btnSignup = findViewById(R.id.btn_signup);
 
-        // "Log In" tab goes back to the login screen underneath
         findViewById(R.id.tab_login).setOnClickListener(v -> finish());
         btnSignup.setOnClickListener(v -> attemptRegister());
     }
@@ -99,7 +99,9 @@ public class RegisterActivity extends AppCompatActivity {
             @Override
             public void onSuccess(User user) {
                 if (isFinishing()) return;
-                NavHelper.openHomeFor(RegisterActivity.this, user);
+                FirebaseAuth.getInstance().signOut();
+                Toast.makeText(RegisterActivity.this, R.string.register_success, Toast.LENGTH_LONG).show();
+                finish();
             }
 
             @Override
