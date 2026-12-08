@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Report a Problem" form: Spinner, location, RadioGroup, description, photo, CheckBox, buttons -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -46,7 +45,6 @@
                     android:orientation="vertical"
                     android:padding="@dimen/screen_padding">
 
-                    <!-- Category (Spinner) -->
                     <TextView
                         style="@style/Text.SpotFix.Label"
                         android:layout_width="wrap_content"
@@ -76,7 +74,6 @@
                         android:layout_marginTop="@dimen/space_xs"
                         android:visibility="gone" />
 
-                    <!-- Building (Spinner) + Room Number -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -144,13 +141,14 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:hint="@string/hint_room"
-                                    android:inputType="textCapCharacters"
+                                    android:inputType="number"
+                                    android:maxLength="5"
                                     android:maxLines="1" />
+
                             </com.google.android.material.textfield.TextInputLayout>
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Urgency: a real RadioGroup, styled as pills -->
                     <TextView
                         style="@style/Text.SpotFix.Label"
                         android:layout_width="wrap_content"
@@ -200,7 +198,6 @@
                         android:layout_marginTop="@dimen/space_xs"
                         android:visibility="gone" />
 
-                    <!-- Description -->
                     <TextView
                         style="@style/Text.SpotFix.Label"
                         android:layout_width="wrap_content"
@@ -233,7 +230,6 @@
                         android:layout_marginTop="@dimen/space_xs"
                         android:gravity="end" />
 
-                    <!-- Evidence photo -->
                     <TextView
                         style="@style/Text.SpotFix.Label"
                         android:layout_width="wrap_content"
@@ -246,7 +242,6 @@
                         android:id="@+id/photo_picker"
                         layout="@layout/include_photo_picker" />
 
-                    <!-- Confirmation -->
                     <com.google.android.material.checkbox.MaterialCheckBox
                         android:id="@+id/cb_confirm"
                         style="@style/Widget.SpotFix.CheckBox"
@@ -261,8 +256,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:visibility="gone" />
-
-                    <!-- Buttons -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

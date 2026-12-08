@@ -1,6 +1,7 @@
 package com.mobappdev.spotfix.data;
 
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
@@ -93,7 +94,23 @@ public class ReportHelper {
         report.setReporterName(user.getName());
         report.setReporterEmail(user.getEmail());
         report.setCreatedAt(new Date());
-        complaints.add(report)
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("title", report.getTitle());
+        data.put("description", report.getDescription());
+        data.put("category", report.getCategory());
+        data.put("building", report.getBuilding());
+        data.put("room", report.getRoom());
+        data.put("location", report.getLocation());
+        data.put("urgency", report.getUrgency());
+        data.put("status", report.getStatus());
+        data.put("photoUrl", report.getPhotoUrl());
+        data.put("reporterId", report.getReporterId());
+        data.put("reporterName", report.getReporterName());
+        data.put("reporterEmail", report.getReporterEmail());
+        data.put("createdAt", report.getCreatedAt());
+
+        complaints.add(data)
                 .addOnSuccessListener(ref -> {
                     report.setId(ref.getId());
                     callback.onSuccess(report);
@@ -108,36 +125,49 @@ public class ReportHelper {
             callback.onError(R.string.error_not_allowed);
             return;
         }
-        complaints.document(reportId).get()
-                .addOnSuccessListener(doc -> {
-                    Report report = doc.toObject(Report.class);
-                    if (report == null) {
-                        callback.onError(R.string.error_report_not_found);
-                        return;
-                    }
-                    if (newStatus == null || !newStatus.equals(Constants.nextStatus(report.getStatus()))) {
-                        callback.onError(R.string.error_invalid_status);
-                        return;
-                    }
-                    boolean completing = Constants.STATUS_COMPLETED.equals(newStatus);
-                    Map<String, Object> changes = new HashMap<>();
-                    changes.put("status", newStatus);
-                    if (completing) {
-                        changes.put("technicianNote", note);
-                        changes.put("proofPhotoUrl", proofPhotoUrl);
-                    }
-                    doc.getReference().update(changes)
-                            .addOnSuccessListener(v -> {
-                                report.setStatus(newStatus);
-                                if (completing) {
-                                    report.setTechnicianNote(note);
-                                    report.setProofPhotoUrl(proofPhotoUrl);
-                                }
-                                callback.onSuccess(report);
-                            })
-                            .addOnFailureListener(e -> callback.onError(R.string.error_generic));
-                })
-                .addOnFailureListener(e -> callback.onError(R.string.error_generic));
+        DocumentReference reportRef = complaints.document(reportId);
+        FirebaseFirestore.getInstance().runTransaction(transaction -> {
+            Report report = transaction.get(reportRef).toObject(Report.class);
+            if (report == null) {
+                return new StatusUpdateResult(null, R.string.error_report_not_found);
+            }
+            if (newStatus == null || !newStatus.equals(Constants.nextStatus(report.getStatus()))) {
+                return new StatusUpdateResult(null, R.string.error_invalid_status);
+            }
+
+            boolean completing = Constants.STATUS_COMPLETED.equals(newStatus);
+            Map<String, Object> changes = new HashMap<>();
+            changes.put("status", newStatus);
+            if (completing) {
+                changes.put("technicianNote", note);
+                changes.put("proofPhotoUrl", proofPhotoUrl);
+            }
+            transaction.update(reportRef, changes);
+
+            report.setId(reportId);
+            report.setStatus(newStatus);
+            if (completing) {
+                report.setTechnicianNote(note);
+                report.setProofPhotoUrl(proofPhotoUrl);
+            }
+            return new StatusUpdateResult(report, 0);
+        }).addOnSuccessListener(result -> {
+            if (result.errorMessageRes != 0) {
+                callback.onError(result.errorMessageRes);
+            } else {
+                callback.onSuccess(result.report);
+            }
+        }).addOnFailureListener(e -> callback.onError(R.string.error_generic));
+    }
+
+    private static final class StatusUpdateResult {
+        final Report report;
+        final int errorMessageRes;
+
+        StatusUpdateResult(Report report, int errorMessageRes) {
+            this.report = report;
+            this.errorMessageRes = errorMessageRes;
+        }
     }
 
     private static List<Report> toReports(QuerySnapshot snapshot) {

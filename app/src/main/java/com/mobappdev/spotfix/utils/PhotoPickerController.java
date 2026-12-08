@@ -22,14 +22,6 @@ import com.mobappdev.spotfix.data.PhotoHelper;
 import java.io.File;
 import java.io.IOException;
 
-/**
- * Controls the dashed photo picker box (layout/include_photo_picker.xml):
- * tap -> choose "Take a photo" (camera Intent) or "Choose from gallery" (gallery Intent),
- * then checks the photo (JPG/PNG, max 5 MB) and shows a preview + file name.
- *
- * Must be created in onCreate() (Android requires result launchers to be registered early).
- * No CAMERA permission is needed because we ask the phone's camera app to take the photo.
- */
 public class PhotoPickerController {
 
     private final AppCompatActivity activity;
@@ -60,12 +52,10 @@ public class PhotoPickerController {
         box.setOnClickListener(v -> showChooser());
     }
 
-    /** Local path of the chosen photo, or null if none. */
     public String getSelectedPath() {
         return selectedFile == null ? null : selectedFile.getAbsolutePath();
     }
 
-    /** Shows "Please add a photo" if nothing is picked. Returns true when a photo is picked. */
     public boolean validate() {
         if (selectedFile == null) {
             UiUtils.showError(tvError, R.string.error_photo_required);
@@ -119,7 +109,6 @@ public class PhotoPickerController {
             return;
         }
         if (!Boolean.TRUE.equals(success) || file.length() == 0) {
-            //noinspection ResultOfMethodCallIgnored
             file.delete();
             return;
         }
@@ -162,15 +151,13 @@ public class PhotoPickerController {
     }
 
     private void rejectFile(File file, @StringRes int errorRes) {
-        //noinspection ResultOfMethodCallIgnored
         file.delete();
         UiUtils.showError(tvError, errorRes);
     }
 
     private void setSelected(File file, String displayName) {
         if (selectedFile != null && !selectedFile.equals(file)) {
-            //noinspection ResultOfMethodCallIgnored
-            selectedFile.delete(); // replaced by the new photo
+            selectedFile.delete();
         }
         selectedFile = file;
         UiUtils.showError(tvError, 0);

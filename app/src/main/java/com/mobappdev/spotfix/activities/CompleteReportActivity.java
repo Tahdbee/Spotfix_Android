@@ -20,7 +20,6 @@ import com.mobappdev.spotfix.utils.NavHelper;
 import com.mobappdev.spotfix.utils.PhotoPickerController;
 import com.mobappdev.spotfix.utils.UiUtils;
 
-/** Technician completion form: proof photo (required) + repair note (optional). */
 public class CompleteReportActivity extends AppCompatActivity {
 
     private String reportId;
@@ -49,7 +48,6 @@ public class CompleteReportActivity extends AppCompatActivity {
         findViewById(R.id.tv_back).setOnClickListener(v -> finish());
         btnComplete.setOnClickListener(v -> attemptComplete());
 
-        // Show which report this is
         TextView tvSubtitle = findViewById(R.id.tv_complete_subtitle);
         ReportHelper.get().getReport(reportId, new DataCallback<Report>() {
             @Override
@@ -81,7 +79,7 @@ public class CompleteReportActivity extends AppCompatActivity {
                             public void onSuccess(Report report) {
                                 if (isFinishing()) return;
                                 Toast.makeText(CompleteReportActivity.this, R.string.report_completed, Toast.LENGTH_SHORT).show();
-                                finish(); // back to the detail screen, which refreshes in onResume()
+                                finish(); 
                             }
 
                             @Override

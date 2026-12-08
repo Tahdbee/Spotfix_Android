@@ -26,7 +26,6 @@ import com.mobappdev.spotfix.utils.UiUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Reporter Home: greeting, latest update, filter chips (All / Active / Resolved), report list. */
 public class ReporterHomeActivity extends AppCompatActivity {
 
     private User user;
@@ -73,7 +72,7 @@ public class ReporterHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (user != null) loadReports(); // refresh, so technician changes show up
+        if (user != null) loadReports();
     }
 
     private void loadReports() {
@@ -103,7 +102,6 @@ public class ReporterHomeActivity extends AppCompatActivity {
                 ReportHelper.countByStatus(allReports, Constants.STATUS_COMPLETED)));
     }
 
-    /** Shows the newest report that a technician has already worked on. */
     private void updateLatestUpdate() {
         for (Report r : allReports) { // already newest first
             if (!Constants.STATUS_SUBMITTED.equals(r.getStatus())) {

@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Technician Home: ALL reports (most urgent first), filter chips, Log Out.
-     Not in Figma yet: built from the wireframe with the same tokens. TODO(Abyan): confirm look. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"

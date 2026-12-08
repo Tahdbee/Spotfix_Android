@@ -26,7 +26,7 @@ import com.mobappdev.spotfix.utils.UiUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-/** "My Report" (History tab): the reporter's own reports, newest first, with status filters. */
+
 public class MyReportsActivity extends AppCompatActivity {
 
     private List<Report> allReports = new ArrayList<>();

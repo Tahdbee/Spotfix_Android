@@ -1,7 +1,6 @@
 package com.mobappdev.spotfix.activities;
 
 import android.os.Bundle;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -10,21 +9,19 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.FirebaseAuth;
 import com.mobappdev.spotfix.R;
 import com.mobappdev.spotfix.data.AuthHelper;
 import com.mobappdev.spotfix.data.DataCallback;
 import com.mobappdev.spotfix.models.User;
-import com.mobappdev.spotfix.utils.Constants;
 import com.mobappdev.spotfix.utils.NavHelper;
 import com.mobappdev.spotfix.utils.UiUtils;
 import com.mobappdev.spotfix.utils.Validator;
 
 import java.util.Objects;
 
-/** Sign Up screen with role selection (Reporter / Technician). */
 public class RegisterActivity extends AppCompatActivity {
 
-    private RadioGroup rgRole;
     private TextInputLayout tilName;
     private TextInputLayout tilEmail;
     private TextInputLayout tilPassword;
@@ -45,7 +42,6 @@ public class RegisterActivity extends AppCompatActivity {
         wordmark.setText(UiUtils.accent(getString(R.string.app_name), getString(R.string.wordmark_accent)));
         UiUtils.setAccentTitle(findViewById(R.id.tv_auth_title), R.string.signup_title, R.string.signup_title_accent);
 
-        rgRole = findViewById(R.id.rg_role);
         tilName = findViewById(R.id.til_name);
         tilEmail = findViewById(R.id.til_email);
         tilPassword = findViewById(R.id.til_password);
@@ -56,7 +52,6 @@ public class RegisterActivity extends AppCompatActivity {
         etConfirm = findViewById(R.id.et_confirm_password);
         btnSignup = findViewById(R.id.btn_signup);
 
-        // "Log In" tab goes back to the login screen underneath
         findViewById(R.id.tab_login).setOnClickListener(v -> finish());
         btnSignup.setOnClickListener(v -> attemptRegister());
     }
@@ -99,17 +94,14 @@ public class RegisterActivity extends AppCompatActivity {
         }
         if (!ok) return;
 
-        int selectedRoleId = rgRole.getCheckedRadioButtonId();
-        String role = (selectedRoleId == R.id.rb_role_technician)
-                ? Constants.ROLE_TECHNICIAN
-                : Constants.ROLE_REPORTER;
-
         UiUtils.setLoading(btnSignup, true, R.string.btn_signup);
-        AuthHelper.get().register(name, email, password, role, new DataCallback<User>() {
+        AuthHelper.get().register(name, email, password, new DataCallback<User>() {
             @Override
             public void onSuccess(User user) {
                 if (isFinishing()) return;
-                NavHelper.openHomeFor(RegisterActivity.this, user);
+                FirebaseAuth.getInstance().signOut();
+                Toast.makeText(RegisterActivity.this, R.string.register_success, Toast.LENGTH_LONG).show();
+                finish();
             }
 
             @Override

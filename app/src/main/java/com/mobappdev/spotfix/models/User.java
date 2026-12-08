@@ -2,10 +2,6 @@ package com.mobappdev.spotfix.models;
 
 import com.mobappdev.spotfix.utils.Constants;
 
-/**
- * A user, matching the Firestore "users" collection (document ID = Firebase Auth UID).
- * Passwords are never stored here: Firebase Auth handles them.
- */
 public class User {
 
     private String uid;
@@ -13,7 +9,6 @@ public class User {
     private String email;
     private String role;
 
-    /** Empty constructor needed by Firestore. */
     public User() {
     }
 

@@ -23,10 +23,8 @@
             <ImageView
                 android:layout_width="@dimen/app_icon_size_large"
                 android:layout_height="@dimen/app_icon_size_large"
-                android:background="@drawable/bg_app_icon"
                 android:contentDescription="@string/cd_app_logo"
-                android:padding="@dimen/space_sm"
-                android:src="@drawable/ic_app_logo" />
+                android:src="@drawable/spotfix_logo" />
 
             <TextView
                 android:id="@+id/tv_login_wordmark"
@@ -98,7 +96,6 @@
                     android:layout_marginTop="@dimen/space_xl"
                     android:text="@string/login_title" />
 
-                <!-- Email -->
                 <TextView
                     style="@style/Text.SpotFix.Label"
                     android:layout_width="wrap_content"
@@ -122,7 +119,6 @@
                         android:inputType="textEmailAddress" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Password -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -166,15 +162,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xl"
                     android:text="@string/btn_login" />
-
-                <!-- TODO: remove once Firebase is connected -->
-                <TextView
-                    style="@style/Text.SpotFix.Caption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:gravity="center"
-                    android:text="@string/login_demo_hint" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
