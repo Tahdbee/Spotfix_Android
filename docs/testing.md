@@ -14,3 +14,4 @@
 | TC10 | Technician login | Log in as `technician@...` | All reports listed, most urgent first; Submitted ones highlighted | | | |
 | TC11 | Technician changes status in order | Open a Submitted report → Start Repair → Mark as Completed | Submitted → In Progress → Completed; no way to go back | | | |
 | TC12 | Technician completes with note + proof | Mark as Completed → add proof photo + note → Mark as Complete → log out → log in as reporter → open that report | Reporter sees "From the technician" card with note and proof photo | | | |
+| TC13 | Edit report that is already In Progress | Open an already opened edit form for a report whose status changed to In Progress → tap Save Changes | Toast "This report can no longer be edited", changes not saved | | | |

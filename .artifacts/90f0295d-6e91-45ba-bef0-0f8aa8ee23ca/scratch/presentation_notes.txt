@@ -1,0 +1,30 @@
+==================================================
+CHIEATSHEET / CATATAN PRESENTASI: FITUR BACKUP & DATA EXTRACTION RULES
+==================================================
+
+1. APA ITU FITUR BACKUP DI ANDROID?
+   - Android punya sistem bawaan (Auto Backup) buat nyimpen data aplikasi user ke Google Drive atau waktu pindah HP (device-to-device transfer).
+   - Tujuannya supaya user nggak perlu login ulang atau kehilangan pengaturan waktu ganti HP / reinstall aplikasi.
+
+2. KENAPA KITA BIKIN FILE INI?
+   - Di aplikasi SpotFix, user sering upload/ambil foto laporan kerusakan.
+   - Foto-foto itu ukurannya besar dan disimpan di folder internal (`files/photos/`).
+   - Kalau semua foto ikut di-backup ke cloud, kuota backup user bakal cepat habis dan boros internet.
+   - Makanya, kita atur supaya **data penting (preferensi/database) dibackup**, tapi **folder foto dikecualikan (exclude)**.
+
+3. PENJELASAN FILE `backup_rules.xml` (Untuk Android 11 ke bawah)
+   - `<include domain="sharedpref" path="."/>` -> Nyimpen settingan & data ringan user.
+   - `<include domain="database" path="."/>` -> Nyimpen database lokal (SQLite/Room).
+   - `<include domain="file" path="."/>` -> Nyimpen file internal umum.
+   - `<exclude domain="file" path="photos"/>` -> **Mengecualikan** folder 'photos' supaya file foto lokal tidak ikut ter-backup.
+
+4. PENJELASAN FILE `data_extraction_rules.xml` (Untuk Android 12 ke atas / API 31+)
+   - Mulai Android 12, Google misahin aturan jadi dua blok:
+     a) `<cloud-backup>` : Aturan waktu backup ke Google Drive.
+     b) `<device-transfer>` : Aturan waktu pindah data langsung antar HP.
+   - Di kedua blok ini, logikanya sama: data user di-include, tapi folder `photos` tetap di-exclude.
+
+5. CARA MENJELASKAN KE DOSEN (BAHASA SANTAI/NATURAL):
+   "Pak/Bu, di aplikasi SpotFix ini kita nerapin sistem backup bawaan Android. Jadi data penting seperti sesi login dan preferensi user otomatis dibackup ke cloud atau waktu pindah HP.
+   Tapi khusus untuk foto-foto laporan yang diambil user, kita exclude (kecualikan) supaya nggak makan storage/kuota cloud user, karena foto bisa di-load langsung dari database/server online."
+==================================================

@@ -45,6 +45,8 @@ public class NewReportActivity extends AppCompatActivity {
     private TextView tvConfirmError;
     private MaterialButton btnSubmit;
     private PhotoPickerController photoPicker;
+    private String editId;
+    private Report editingReport;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,8 +59,15 @@ public class NewReportActivity extends AppCompatActivity {
         setContentView(R.layout.activity_new_report);
         UiUtils.setupEdgeToEdge(this, findViewById(R.id.root));
         UiUtils.bindHeader(this, user);
-        NavHelper.setupReporterNav(this, findViewById(R.id.bottom_nav), R.id.nav_new_report, true);
-        UiUtils.setAccentTitle(findViewById(R.id.tv_screen_title), R.string.new_report_title, R.string.new_report_title_accent);
+        editId = getIntent().getStringExtra(Constants.EXTRA_REPORT_ID);
+        boolean editMode = editId != null;
+        if (editMode) {
+            NavHelper.setupReporterNav(this, findViewById(R.id.bottom_nav), R.id.nav_history, false);
+            UiUtils.setAccentTitle(findViewById(R.id.tv_screen_title), R.string.edit_report_title, R.string.edit_report_title_accent);
+        } else {
+            NavHelper.setupReporterNav(this, findViewById(R.id.bottom_nav), R.id.nav_new_report, true);
+            UiUtils.setAccentTitle(findViewById(R.id.tv_screen_title), R.string.new_report_title, R.string.new_report_title_accent);
+        }
 
         spinnerCategory = findViewById(R.id.spinner_category);
         spinnerBuilding = findViewById(R.id.spinner_building);
@@ -79,7 +88,14 @@ public class NewReportActivity extends AppCompatActivity {
         setUpSpinner(spinnerCategory, R.array.category_options);
         setUpSpinner(spinnerBuilding, R.array.building_options);
 
+        if (editMode) {
+            btnSubmit.setText(R.string.btn_save_changes);
+            btnSubmit.setEnabled(false);   // enabled after the report has loaded
+            loadReportForEdit(user);
+        }
+
         updateCounter();
+
         etDescription.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
@@ -95,6 +111,53 @@ public class NewReportActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_cancel).setOnClickListener(v -> finish());
         btnSubmit.setOnClickListener(v -> attemptSubmit());
+    }
+
+    private void loadReportForEdit(User user) {
+        ReportHelper.get().getReport(editId, new DataCallback<Report>() {
+            @Override
+            public void onSuccess(Report report) {
+                if (isFinishing()) return;
+                boolean mine = report.getReporterId() == null || user.getUid().equals(report.getReporterId());
+                boolean stillSubmitted = Constants.STATUS_SUBMITTED.equals(report.getStatus());
+                if (!mine || !stillSubmitted) {
+                    Toast.makeText(NewReportActivity.this, R.string.error_edit_not_allowed, Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+                editingReport = report;
+                fillForm(report);
+                btnSubmit.setEnabled(true);
+            }
+
+            @Override
+            public void onError(int messageRes) {
+                if (isFinishing()) return;
+                Toast.makeText(NewReportActivity.this, messageRes, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+    }
+
+    private void fillForm(Report r) {
+        selectSpinnerValue(spinnerCategory, r.getCategory());
+        selectSpinnerValue(spinnerBuilding, r.getBuilding());
+        etRoom.setText(r.getRoom());
+        etDescription.setText(r.getDescription());
+        if (Constants.URGENCY_LOW.equals(r.getUrgency())) rgUrgency.check(R.id.rb_low);
+        else if (Constants.URGENCY_MEDIUM.equals(r.getUrgency())) rgUrgency.check(R.id.rb_medium);
+        else if (Constants.URGENCY_HIGH.equals(r.getUrgency())) rgUrgency.check(R.id.rb_high);
+        cbConfirm.setChecked(true);
+    }
+
+    private void selectSpinnerValue(Spinner spinner, String value) {
+        if (value == null) return;
+        for (int i = 0; i < spinner.getAdapter().getCount(); i++) {
+            if (value.equals(spinner.getAdapter().getItem(i).toString())) {
+                spinner.setSelection(i);
+                return;
+            }
+        }
     }
 
     private void setUpSpinner(Spinner spinner, int arrayRes) {
@@ -145,7 +208,10 @@ public class NewReportActivity extends AppCompatActivity {
             tilDescription.setError(null);
         }
 
-        if (!photoPicker.validate()) ok = false;
+        boolean newPhotoPicked = photoPicker.getSelectedPath() != null;
+        if (editId == null || newPhotoPicked) {
+            if (!photoPicker.validate()) ok = false;
+        }
 
         if (!cbConfirm.isChecked()) {
             UiUtils.showError(tvConfirmError, R.string.error_confirm_required);
@@ -179,25 +245,24 @@ public class NewReportActivity extends AppCompatActivity {
         return null;
     }
 
+    private int submitLabelRes() {
+        return editId == null ? R.string.btn_submit_complaint : R.string.btn_save_changes;
+    }
+
     private void submit(Report report) {
-        UiUtils.setLoading(btnSubmit, true, R.string.btn_submit_complaint);
+        UiUtils.setLoading(btnSubmit, true, submitLabelRes());
+
+        if (editId != null && photoPicker.getSelectedPath() == null) {
+            report.setPhotoUrl(editingReport.getPhotoUrl());
+            save(report);
+            return;
+        }
+
         PhotoHelper.uploadPhoto(this, photoPicker.getSelectedPath(), new DataCallback<String>() {
             @Override
             public void onSuccess(String photoUrl) {
                 report.setPhotoUrl(photoUrl);
-                ReportHelper.get().createReport(report, new DataCallback<Report>() {
-                    @Override
-                    public void onSuccess(Report saved) {
-                        if (isFinishing()) return;
-                        Toast.makeText(NewReportActivity.this, R.string.report_submitted, Toast.LENGTH_SHORT).show();
-                        NavHelper.openTab(NewReportActivity.this, R.id.nav_history);
-                    }
-
-                    @Override
-                    public void onError(int messageRes) {
-                        showSubmitError(messageRes);
-                    }
-                });
+                save(report);
             }
 
             @Override
@@ -207,9 +272,41 @@ public class NewReportActivity extends AppCompatActivity {
         });
     }
 
+    private void save(Report report) {
+        if (editId == null) {
+            ReportHelper.get().createReport(report, new DataCallback<Report>() {
+                @Override
+                public void onSuccess(Report saved) {
+                    if (isFinishing()) return;
+                    Toast.makeText(NewReportActivity.this, R.string.report_submitted, Toast.LENGTH_SHORT).show();
+                    NavHelper.openTab(NewReportActivity.this, R.id.nav_history);
+                }
+
+                @Override
+                public void onError(int messageRes) {
+                    showSubmitError(messageRes);
+                }
+            });
+        } else {
+            ReportHelper.get().updateReport(editId, report, new DataCallback<Report>() {
+                @Override
+                public void onSuccess(Report saved) {
+                    if (isFinishing()) return;
+                    Toast.makeText(NewReportActivity.this, R.string.report_updated, Toast.LENGTH_SHORT).show();
+                    finish();   // detail screen reloads itself in onResume()
+                }
+
+                @Override
+                public void onError(int messageRes) {
+                    showSubmitError(messageRes);
+                }
+            });
+        }
+    }
+
     private void showSubmitError(int messageRes) {
         if (isFinishing()) return;
-        UiUtils.setLoading(btnSubmit, false, R.string.btn_submit_complaint);
+        UiUtils.setLoading(btnSubmit, false, submitLabelRes());
         Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
     }
 }

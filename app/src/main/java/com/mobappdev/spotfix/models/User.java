@@ -1,9 +1,11 @@
 package com.mobappdev.spotfix.models;
 
+import com.google.firebase.firestore.DocumentId;
 import com.mobappdev.spotfix.utils.Constants;
 
 public class User {
 
+    @DocumentId
     private String uid;
     private String name;
     private String email;

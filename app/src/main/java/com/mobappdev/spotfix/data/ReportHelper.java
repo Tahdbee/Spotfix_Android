@@ -35,7 +35,6 @@ public class ReportHelper {
     private ReportHelper() {
     }
 
-
     public void getMyReports(DataCallback<List<Report>> callback) {
         User user = AuthHelper.get().getCurrentUser();
         if (user == null) {
@@ -47,8 +46,10 @@ public class ReportHelper {
                     List<Report> list = toReports(snapshot);
                     sortNewestFirst(list);
                     callback.onSuccess(list);
-                })
-                .addOnFailureListener(e -> callback.onError(R.string.error_generic));
+                }).addOnFailureListener(e -> {
+        android.util.Log.e("SpotFix", "updateReport failed", e);
+        callback.onError(R.string.error_generic);
+    });
     }
 
     public void getAllReports(DataCallback<List<Report>> callback) {
@@ -71,7 +72,7 @@ public class ReportHelper {
             callback.onError(R.string.error_not_logged_in);
             return;
         }
-        complaints.document(reportId).get()
+        complaints.document(reportId).get(com.google.firebase.firestore.Source.SERVER)
                 .addOnSuccessListener(doc -> {
                     Report report = doc.toObject(Report.class);
                     if (report == null) {
@@ -80,7 +81,16 @@ public class ReportHelper {
                         callback.onSuccess(report);
                     }
                 })
-                .addOnFailureListener(e -> callback.onError(R.string.error_report_not_found));
+                .addOnFailureListener(e -> complaints.document(reportId).get(com.google.firebase.firestore.Source.CACHE)
+                        .addOnSuccessListener(doc -> {
+                            Report report = doc.toObject(Report.class);
+                            if (report == null) {
+                                callback.onError(R.string.error_report_not_found);
+                            } else {
+                                callback.onSuccess(report);
+                            }
+                        })
+                        .addOnFailureListener(e2 -> callback.onError(R.string.error_report_not_found)));
     }
 
     public void createReport(Report report, DataCallback<Report> callback) {
@@ -118,6 +128,98 @@ public class ReportHelper {
                 .addOnFailureListener(e -> callback.onError(R.string.error_generic));
     }
 
+    public void updateReport(String reportId, Report edited, DataCallback<Report> callback) {
+        User user = AuthHelper.get().getCurrentUser();
+        if (user == null) {
+            callback.onError(R.string.error_not_logged_in);
+            return;
+        }
+        if (user.isTechnician()) {
+            callback.onError(R.string.error_edit_not_allowed);
+            return;
+        }
+        DocumentReference reportRef = complaints.document(reportId);
+        reportRef.get().addOnSuccessListener(doc -> {
+            Report current = doc.toObject(Report.class);
+            if (current == null) {
+                callback.onError(R.string.error_report_not_found);
+                return;
+            }
+            boolean isOwner = current.getReporterId() == null || (user.getUid() != null && user.getUid().equals(current.getReporterId()));
+            if (!isOwner || !Constants.STATUS_SUBMITTED.equals(current.getStatus())) {
+                callback.onError(R.string.error_edit_not_allowed);
+                return;
+            }
+
+            Map<String, Object> changes = new HashMap<>();
+            if (edited.getTitle() != null) changes.put("title", edited.getTitle());
+            if (edited.getDescription() != null) changes.put("description", edited.getDescription());
+            if (edited.getCategory() != null) changes.put("category", edited.getCategory());
+            if (edited.getBuilding() != null) changes.put("building", edited.getBuilding());
+            if (edited.getRoom() != null) changes.put("room", edited.getRoom());
+            if (edited.getLocation() != null) changes.put("location", edited.getLocation());
+            if (edited.getUrgency() != null) changes.put("urgency", edited.getUrgency());
+            if (edited.getPhotoUrl() != null) changes.put("photoUrl", edited.getPhotoUrl());
+            changes.put("updatedAt", new Date());
+
+            reportRef.update(changes)
+                    .addOnSuccessListener(v -> {
+                        current.setId(reportId);
+                        if (edited.getTitle() != null) current.setTitle(edited.getTitle());
+                        if (edited.getDescription() != null) current.setDescription(edited.getDescription());
+                        if (edited.getCategory() != null) current.setCategory(edited.getCategory());
+                        if (edited.getBuilding() != null) current.setBuilding(edited.getBuilding());
+                        if (edited.getRoom() != null) current.setRoom(edited.getRoom());
+                        if (edited.getLocation() != null) current.setLocation(edited.getLocation());
+                        if (edited.getUrgency() != null) current.setUrgency(edited.getUrgency());
+                        if (edited.getPhotoUrl() != null) current.setPhotoUrl(edited.getPhotoUrl());
+                        callback.onSuccess(current);
+                    })
+                    .addOnFailureListener(e -> {
+                        android.util.Log.e("ReportHelper", "updateReport failed", e);
+                        callback.onError(R.string.error_generic);
+                    });
+        }).addOnFailureListener(e -> {
+            android.util.Log.e("ReportHelper", "getReport failed", e);
+            callback.onError(R.string.error_generic);
+        });
+    }
+
+    public void deleteReport(String reportId, DataCallback<Void> callback) {
+        User user = AuthHelper.get().getCurrentUser();
+        if (user == null) {
+            callback.onError(R.string.error_not_logged_in);
+            return;
+        }
+        if (user.isTechnician()) {
+            callback.onError(R.string.error_delete_not_allowed);
+            return;
+        }
+        DocumentReference reportRef = complaints.document(reportId);
+        FirebaseFirestore.getInstance().runTransaction(transaction -> {
+            Report current = transaction.get(reportRef).toObject(Report.class);
+            if (current == null) {
+                return new StatusUpdateResult(null, R.string.error_report_not_found);
+            }
+            boolean isOwner = current.getReporterId() == null || (user.getUid() != null && user.getUid().equals(current.getReporterId()));
+            if (!isOwner
+                    || !Constants.STATUS_SUBMITTED.equals(current.getStatus())) {
+
+                return new StatusUpdateResult(null, R.string.error_delete_not_allowed);
+            }
+            transaction.delete(reportRef);
+            return new StatusUpdateResult(current, 0);
+        }).addOnSuccessListener(result -> {
+            if (result.errorMessageRes != 0) {
+                callback.onError(result.errorMessageRes);
+            } else {
+                callback.onSuccess(null);
+            }
+        }).addOnFailureListener(e -> {
+            android.util.Log.e("SpotFix", "deleteReport failed", e);
+            callback.onError(R.string.error_generic);
+        });
+    }
     public void updateStatus(String reportId, String newStatus, String note, String proofPhotoUrl,
                              DataCallback<Report> callback) {
         User user = AuthHelper.get().getCurrentUser();
@@ -126,48 +228,37 @@ public class ReportHelper {
             return;
         }
         DocumentReference reportRef = complaints.document(reportId);
-        FirebaseFirestore.getInstance().runTransaction(transaction -> {
-            Report report = transaction.get(reportRef).toObject(Report.class);
+        reportRef.get().addOnSuccessListener(doc -> {
+            Report report = doc.toObject(Report.class);
             if (report == null) {
-                return new StatusUpdateResult(null, R.string.error_report_not_found);
+                callback.onError(R.string.error_report_not_found);
+                return;
             }
             if (newStatus == null || !newStatus.equals(Constants.nextStatus(report.getStatus()))) {
-                return new StatusUpdateResult(null, R.string.error_invalid_status);
+                callback.onError(R.string.error_invalid_status);
+                return;
             }
 
             boolean completing = Constants.STATUS_COMPLETED.equals(newStatus);
             Map<String, Object> changes = new HashMap<>();
             changes.put("status", newStatus);
             if (completing) {
-                changes.put("technicianNote", note);
-                changes.put("proofPhotoUrl", proofPhotoUrl);
+                if (note != null) changes.put("technicianNote", note);
+                if (proofPhotoUrl != null) changes.put("proofPhotoUrl", proofPhotoUrl);
             }
-            transaction.update(reportRef, changes);
 
-            report.setId(reportId);
-            report.setStatus(newStatus);
-            if (completing) {
-                report.setTechnicianNote(note);
-                report.setProofPhotoUrl(proofPhotoUrl);
-            }
-            return new StatusUpdateResult(report, 0);
-        }).addOnSuccessListener(result -> {
-            if (result.errorMessageRes != 0) {
-                callback.onError(result.errorMessageRes);
-            } else {
-                callback.onSuccess(result.report);
-            }
+            reportRef.update(changes)
+                    .addOnSuccessListener(v -> {
+                        report.setId(reportId);
+                        report.setStatus(newStatus);
+                        if (completing) {
+                            report.setTechnicianNote(note);
+                            report.setProofPhotoUrl(proofPhotoUrl);
+                        }
+                        callback.onSuccess(report);
+                    })
+                    .addOnFailureListener(e -> callback.onError(R.string.error_generic));
         }).addOnFailureListener(e -> callback.onError(R.string.error_generic));
-    }
-
-    private static final class StatusUpdateResult {
-        final Report report;
-        final int errorMessageRes;
-
-        StatusUpdateResult(Report report, int errorMessageRes) {
-            this.report = report;
-            this.errorMessageRes = errorMessageRes;
-        }
     }
 
     private static List<Report> toReports(QuerySnapshot snapshot) {
@@ -220,5 +311,15 @@ public class ReportHelper {
         if (Constants.URGENCY_MEDIUM.equals(urgency)) return 2;
         if (Constants.URGENCY_LOW.equals(urgency)) return 1;
         return 0;
+    }
+
+    private static class StatusUpdateResult {
+        final Report report;
+        final int errorMessageRes;
+
+        StatusUpdateResult(Report report, int errorMessageRes) {
+            this.report = report;
+            this.errorMessageRes = errorMessageRes;
+        }
     }
 }

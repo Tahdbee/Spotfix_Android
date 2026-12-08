@@ -3,16 +3,15 @@
     <string name="wordmark_accent">Fix</string>
     <string name="tagline">Every complaint spot, fixed with no delay.</string>
     <string name="loading">Please wait…</string>
-    <string name="register_success">Account created successfully</string>
+    <string name="register_success">Account created. Please log in.</string>
 
-    <!-- Auth -->
     <string name="tab_login">Log In</string>
     <string name="tab_signup">Sign Up</string>
     <string name="login_title">Welcome back</string>
     <string name="login_title_accent">back</string>
     <string name="signup_title">Create your account</string>
     <string name="signup_title_accent">account</string>
-    <string name="signup_subtitle">Select your account role and enter your details.</string>
+    <string name="signup_subtitle">Enter your details to create a reporter account.</string>
     <string name="label_name">Full Name</string>
     <string name="label_email">Email</string>
     <string name="label_password">Password</string>
@@ -26,7 +25,6 @@
     <string name="btn_signup">Sign Up</string>
     <string name="login_demo_hint">Demo accounts (password 12345678):\nreporter@spotfix.test · technician@spotfix.test</string>
 
-    <!-- Validation errors -->
     <string name="error_required">This field is required</string>
     <string name="error_invalid_email">Invalid email format</string>
     <string name="error_password_mismatch">Passwords do not match</string>
@@ -47,31 +45,27 @@
     <string name="error_no_camera">No camera app found on this phone</string>
     <string name="error_report_not_found">Report not found</string>
     <string name="error_not_allowed">Only technicians can change the status</string>
+    <string name="error_edit_not_allowed">This report can no longer be edited</string>
     <string name="error_invalid_status">Status can only move forward one step</string>
     <string name="error_not_logged_in">Please log in again</string>
 
-    <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_new_report">New Report</string>
     <string name="nav_history">History</string>
     <string name="nav_profile">Profile</string>
 
-    <!-- Status labels (data values live in Constants.java) -->
     <string name="status_submitted">Submitted</string>
     <string name="status_in_progress">In Progress</string>
     <string name="status_completed">Completed</string>
 
-    <!-- Urgency -->
     <string name="urgency_low">Low</string>
     <string name="urgency_medium">Medium</string>
     <string name="urgency_high">High</string>
     <string name="label_urgency">Urgency</string>
 
-    <!-- Roles -->
     <string name="role_reporter">Reporter</string>
     <string name="role_technician">Technician</string>
 
-    <!-- Reporter home -->
     <string name="home_greeting">Hello, %1$s</string>
     <string name="home_subtitle">Your Campus Reports, live in one place</string>
     <string name="home_latest_update">Latest update</string>
@@ -82,7 +76,6 @@
     <string name="card_title_format">%1$s - %2$s</string>
     <string name="location_format">%1$s, Room %2$s</string>
 
-    <!-- Filter chips (with counts) -->
     <string name="filter_all">All %1$d</string>
     <string name="filter_active">Active %1$d</string>
     <string name="filter_resolved">Resolved %1$d</string>
@@ -90,7 +83,6 @@
     <string name="filter_in_progress">In Progress %1$d</string>
     <string name="filter_completed">Completed %1$d</string>
 
-    <!-- New report -->
     <string name="new_report_title">Report a Problem</string>
     <string name="new_report_title_accent">Problem</string>
     <string name="label_category">Category</string>
@@ -111,16 +103,13 @@
     <string name="btn_submit_complaint">Submit Complaint</string>
     <string name="report_submitted">Report submitted</string>
 
-    <!-- My reports -->
     <string name="my_reports_title">My Report</string>
     <string name="my_reports_title_accent">Report</string>
 
-    <!-- Profile -->
     <string name="profile_title">User Profile</string>
     <string name="profile_title_accent">Profile</string>
     <string name="btn_logout">Log Out</string>
 
-    <!-- Report detail -->
     <string name="back_to_history">Back to history</string>
     <string name="back_to_reports">Back to reports</string>
     <string name="back_to_report">Back to report</string>
@@ -139,9 +128,13 @@
     <string name="no_note">No note added</string>
     <string name="btn_start_repair">Start Repair</string>
     <string name="btn_mark_completed">Mark as Completed</string>
+    <string name="btn_edit_report">Edit Report</string>
+    <string name="btn_save_changes">Save Changes</string>
     <string name="status_updated">Status updated</string>
+    <string name="report_updated">Report updated</string>
+    <string name="edit_report_title">Edit Report</string>
+    <string name="edit_report_title_accent">Report</string>
 
-    <!-- Technician -->
     <string name="tech_home_title">All Reports</string>
     <string name="tech_home_title_accent">Reports</string>
     <string name="tech_home_subtitle">Most urgent first. New reports are highlighted.</string>
@@ -154,8 +147,14 @@
     <string name="btn_mark_complete">Mark as Complete</string>
     <string name="report_completed">Report marked as completed</string>
 
-    <!-- Accessibility -->
     <string name="cd_app_logo">SpotFix logo</string>
     <string name="cd_report_photo">Report photo</string>
     <string name="cd_proof_photo">Repair proof photo</string>
+
+    <string name="btn_delete_report">Delete Report</string>
+    <string name="delete_confirm_title">Do you want to delete it?</string>
+    <string name="btn_yes">Yes</string>
+    <string name="btn_no">No</string>
+    <string name="report_deleted">Report deleted</string>
+    <string name="error_delete_not_allowed">This report can no longer be deleted</string>
 </resources>
