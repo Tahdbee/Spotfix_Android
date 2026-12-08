@@ -48,7 +48,6 @@ public class CompleteReportActivity extends AppCompatActivity {
         findViewById(R.id.tv_back).setOnClickListener(v -> finish());
         btnComplete.setOnClickListener(v -> attemptComplete());
 
-        // Show which report this is
         TextView tvSubtitle = findViewById(R.id.tv_complete_subtitle);
         ReportHelper.get().getReport(reportId, new DataCallback<Report>() {
             @Override
