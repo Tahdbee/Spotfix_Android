@@ -46,8 +46,10 @@ public class ReportHelper {
                     List<Report> list = toReports(snapshot);
                     sortNewestFirst(list);
                     callback.onSuccess(list);
-                })
-                .addOnFailureListener(e -> callback.onError(R.string.error_generic));
+                }).addOnFailureListener(e -> {
+        android.util.Log.e("SpotFix", "updateReport failed", e);
+        callback.onError(R.string.error_generic);
+    });
     }
 
     public void getAllReports(DataCallback<List<Report>> callback) {
@@ -183,6 +185,41 @@ public class ReportHelper {
         });
     }
 
+    public void deleteReport(String reportId, DataCallback<Void> callback) {
+        User user = AuthHelper.get().getCurrentUser();
+        if (user == null) {
+            callback.onError(R.string.error_not_logged_in);
+            return;
+        }
+        if (user.isTechnician()) {
+            callback.onError(R.string.error_delete_not_allowed);
+            return;
+        }
+        DocumentReference reportRef = complaints.document(reportId);
+        FirebaseFirestore.getInstance().runTransaction(transaction -> {
+            Report current = transaction.get(reportRef).toObject(Report.class);
+            if (current == null) {
+                return new StatusUpdateResult(null, R.string.error_report_not_found);
+            }
+            boolean isOwner = current.getReporterId() == null || (user.getUid() != null && user.getUid().equals(current.getReporterId()));
+            if (!isOwner
+                    || !Constants.STATUS_SUBMITTED.equals(current.getStatus())) {
+
+                return new StatusUpdateResult(null, R.string.error_delete_not_allowed);
+            }
+            transaction.delete(reportRef);
+            return new StatusUpdateResult(current, 0);
+        }).addOnSuccessListener(result -> {
+            if (result.errorMessageRes != 0) {
+                callback.onError(result.errorMessageRes);
+            } else {
+                callback.onSuccess(null);
+            }
+        }).addOnFailureListener(e -> {
+            android.util.Log.e("SpotFix", "deleteReport failed", e);
+            callback.onError(R.string.error_generic);
+        });
+    }
     public void updateStatus(String reportId, String newStatus, String note, String proofPhotoUrl,
                              DataCallback<Report> callback) {
         User user = AuthHelper.get().getCurrentUser();
@@ -274,5 +311,15 @@ public class ReportHelper {
         if (Constants.URGENCY_MEDIUM.equals(urgency)) return 2;
         if (Constants.URGENCY_LOW.equals(urgency)) return 1;
         return 0;
+    }
+
+    private static class StatusUpdateResult {
+        final Report report;
+        final int errorMessageRes;
+
+        StatusUpdateResult(Report report, int errorMessageRes) {
+            this.report = report;
+            this.errorMessageRes = errorMessageRes;
+        }
     }
 }

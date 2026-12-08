@@ -9,7 +9,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.button.MaterialButton;
 import com.mobappdev.spotfix.R;
 import com.mobappdev.spotfix.data.AuthHelper;
@@ -21,6 +21,8 @@ import com.mobappdev.spotfix.models.User;
 import com.mobappdev.spotfix.utils.Constants;
 import com.mobappdev.spotfix.utils.NavHelper;
 import com.mobappdev.spotfix.utils.UiUtils;
+
+
 
 
 public class ReportDetailActivity extends AppCompatActivity {
@@ -40,6 +42,7 @@ public class ReportDetailActivity extends AppCompatActivity {
     private MaterialButton btnStartRepair;
     private MaterialButton btnMarkCompleted;
     private MaterialButton btnEditReport;
+    private MaterialButton btnDeleteReport;
     private User currentUser;
     private View[] stepDots;
     private View[] stepLines;
@@ -77,6 +80,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         btnStartRepair = findViewById(R.id.btn_start_repair);
         btnMarkCompleted = findViewById(R.id.btn_mark_completed);
         btnEditReport = findViewById(R.id.btn_edit_report);
+        btnDeleteReport = findViewById(R.id.btn_delete_report);
         stepDots = new View[]{findViewById(R.id.step_dot_1), findViewById(R.id.step_dot_2), findViewById(R.id.step_dot_3)};
         stepLines = new View[]{findViewById(R.id.step_line_1), findViewById(R.id.step_line_2)};
 
@@ -99,6 +103,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         btnStartRepair.setVisibility(View.GONE);
         btnMarkCompleted.setVisibility(View.GONE);
         btnEditReport.setVisibility(View.GONE);
+        btnDeleteReport.setVisibility(View.GONE);
 
         btnStartRepair.setOnClickListener(v -> startRepair());
         btnMarkCompleted.setOnClickListener(v -> {
@@ -111,6 +116,12 @@ public class ReportDetailActivity extends AppCompatActivity {
             intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
             startActivity(intent);
         });
+        btnDeleteReport.setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.delete_confirm_title)
+                        .setPositiveButton(R.string.btn_yes, (dialog, which) -> deleteReport())
+                        .setNegativeButton(R.string.btn_no, null)
+                        .show());
     }
 
     @Override
@@ -167,8 +178,9 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         boolean canEdit = !isTechnician
                 && Constants.STATUS_SUBMITTED.equals(report.getStatus())
-                && currentUser.getUid().equals(report.getReporterId());
+                && (report.getReporterId() == null || (currentUser != null && currentUser.getUid() != null && currentUser.getUid().equals(report.getReporterId())));
         btnEditReport.setVisibility(canEdit ? View.VISIBLE : View.GONE);
+        btnDeleteReport.setVisibility(canEdit ? View.VISIBLE : View.GONE);
 
         if (isTechnician) {
             btnStartRepair.setVisibility(Constants.STATUS_SUBMITTED.equals(report.getStatus()) ? View.VISIBLE : View.GONE);
@@ -209,5 +221,23 @@ public class ReportDetailActivity extends AppCompatActivity {
                         Toast.makeText(ReportDetailActivity.this, messageRes, Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+    private void deleteReport() {
+        UiUtils.setLoading(btnDeleteReport, true, R.string.btn_delete_report);
+        ReportHelper.get().deleteReport(reportId, new DataCallback<Void>() {
+            @Override
+            public void onSuccess(Void unused) {
+                if (isFinishing()) return;
+                Toast.makeText(ReportDetailActivity.this, R.string.report_deleted, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onError(int messageRes) {
+                if (isFinishing()) return;
+                UiUtils.setLoading(btnDeleteReport, false, R.string.btn_delete_report);
+                Toast.makeText(ReportDetailActivity.this, messageRes, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

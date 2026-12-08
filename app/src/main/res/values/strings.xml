@@ -150,4 +150,11 @@
     <string name="cd_app_logo">SpotFix logo</string>
     <string name="cd_report_photo">Report photo</string>
     <string name="cd_proof_photo">Repair proof photo</string>
+
+    <string name="btn_delete_report">Delete Report</string>
+    <string name="delete_confirm_title">Do you want to delete it?</string>
+    <string name="btn_yes">Yes</string>
+    <string name="btn_no">No</string>
+    <string name="report_deleted">Report deleted</string>
+    <string name="error_delete_not_allowed">This report can no longer be deleted</string>
 </resources>
