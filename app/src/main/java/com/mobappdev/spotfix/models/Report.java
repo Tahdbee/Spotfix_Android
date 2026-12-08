@@ -20,6 +20,7 @@ public class Report {
     private String reporterName;
     private String reporterEmail;
     private Date createdAt;
+    private Date updatedAt;
     private String technicianNote;
     private String proofPhotoUrl;
 
@@ -73,4 +74,6 @@ public class Report {
 
     public String getProofPhotoUrl() { return proofPhotoUrl; }
     public void setProofPhotoUrl(String proofPhotoUrl) { this.proofPhotoUrl = proofPhotoUrl; }
+    public Date getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Date updatedAt) { this.updatedAt = updatedAt; }
 }

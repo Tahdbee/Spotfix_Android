@@ -272,6 +272,16 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Reporter edit button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_edit_report"
+                style="@style/Widget.SpotFix.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="@string/btn_edit_report"
+                android:visibility="gone" />
+
             <!-- Technician-only status buttons -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_start_repair"

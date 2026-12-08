@@ -3,7 +3,7 @@
     <string name="wordmark_accent">Fix</string>
     <string name="tagline">Every complaint spot, fixed with no delay.</string>
     <string name="loading">Please wait…</string>
-    <string name="register_success">Account created successfully</string>
+    <string name="register_success">Account created. Please log in.</string>
 
     <string name="tab_login">Log In</string>
     <string name="tab_signup">Sign Up</string>
@@ -11,7 +11,7 @@
     <string name="login_title_accent">back</string>
     <string name="signup_title">Create your account</string>
     <string name="signup_title_accent">account</string>
-    <string name="signup_subtitle">Select your account role and enter your details.</string>
+    <string name="signup_subtitle">Enter your details to create a reporter account.</string>
     <string name="label_name">Full Name</string>
     <string name="label_email">Email</string>
     <string name="label_password">Password</string>
@@ -45,6 +45,7 @@
     <string name="error_no_camera">No camera app found on this phone</string>
     <string name="error_report_not_found">Report not found</string>
     <string name="error_not_allowed">Only technicians can change the status</string>
+    <string name="error_edit_not_allowed">This report can no longer be edited</string>
     <string name="error_invalid_status">Status can only move forward one step</string>
     <string name="error_not_logged_in">Please log in again</string>
 
@@ -127,7 +128,12 @@
     <string name="no_note">No note added</string>
     <string name="btn_start_repair">Start Repair</string>
     <string name="btn_mark_completed">Mark as Completed</string>
+    <string name="btn_edit_report">Edit Report</string>
+    <string name="btn_save_changes">Save Changes</string>
     <string name="status_updated">Status updated</string>
+    <string name="report_updated">Report updated</string>
+    <string name="edit_report_title">Edit Report</string>
+    <string name="edit_report_title_accent">Report</string>
 
     <string name="tech_home_title">All Reports</string>
     <string name="tech_home_title_accent">Reports</string>

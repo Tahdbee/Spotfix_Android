@@ -39,6 +39,8 @@ public class ReportDetailActivity extends AppCompatActivity {
     private ImageView ivProofPhoto;
     private MaterialButton btnStartRepair;
     private MaterialButton btnMarkCompleted;
+    private MaterialButton btnEditReport;
+    private User currentUser;
     private View[] stepDots;
     private View[] stepLines;
 
@@ -57,6 +59,7 @@ public class ReportDetailActivity extends AppCompatActivity {
             return;
         }
         isTechnician = user.isTechnician();
+        currentUser = user;
 
         setContentView(R.layout.activity_report_detail);
         UiUtils.setupEdgeToEdge(this, findViewById(R.id.root));
@@ -73,6 +76,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         ivProofPhoto = findViewById(R.id.iv_proof_photo);
         btnStartRepair = findViewById(R.id.btn_start_repair);
         btnMarkCompleted = findViewById(R.id.btn_mark_completed);
+        btnEditReport = findViewById(R.id.btn_edit_report);
         stepDots = new View[]{findViewById(R.id.step_dot_1), findViewById(R.id.step_dot_2), findViewById(R.id.step_dot_3)};
         stepLines = new View[]{findViewById(R.id.step_line_1), findViewById(R.id.step_line_2)};
 
@@ -94,10 +98,16 @@ public class ReportDetailActivity extends AppCompatActivity {
         }
         btnStartRepair.setVisibility(View.GONE);
         btnMarkCompleted.setVisibility(View.GONE);
+        btnEditReport.setVisibility(View.GONE);
 
         btnStartRepair.setOnClickListener(v -> startRepair());
         btnMarkCompleted.setOnClickListener(v -> {
             Intent intent = new Intent(this, CompleteReportActivity.class);
+            intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
+            startActivity(intent);
+        });
+        btnEditReport.setOnClickListener(v -> {
+            Intent intent = new Intent(this, NewReportActivity.class);
             intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
             startActivity(intent);
         });
@@ -152,8 +162,13 @@ public class ReportDetailActivity extends AppCompatActivity {
                 tvTechnicianNote.setText(note);
             }
             PhotoHelper.loadInto(ivProofPhoto, report.getProofPhotoUrl());
-            // TODO(Ray): technician name + completed date are in the Figma but not in the data contract yet
+
         }
+
+        boolean canEdit = !isTechnician
+                && Constants.STATUS_SUBMITTED.equals(report.getStatus())
+                && currentUser.getUid().equals(report.getReporterId());
+        btnEditReport.setVisibility(canEdit ? View.VISIBLE : View.GONE);
 
         if (isTechnician) {
             btnStartRepair.setVisibility(Constants.STATUS_SUBMITTED.equals(report.getStatus()) ? View.VISIBLE : View.GONE);
