@@ -166,15 +166,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xl"
                     android:text="@string/btn_login" />
-
-                <!-- TODO: remove once Firebase is connected -->
-                <TextView
-                    style="@style/Text.SpotFix.Caption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:gravity="center"
-                    android:text="@string/login_demo_hint" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
