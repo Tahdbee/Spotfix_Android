@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- ===================== TEXT =====================
-         All fonts live here (plus UiUtils.ACCENT_FONT_FAMILY for the italic serif accent word).
-         TODO(Abyan): swap "sans-serif" / "monospace" for the final fonts once confirmed. -->
     <style name="Text.SpotFix" parent="">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/ink_primary</item>
@@ -57,7 +53,6 @@
         <item name="android:textColor">@color/ocean_cobalt</item>
     </style>
 
-    <!-- Small rounded status pill (icon + label). Colors are set in UiUtils.bindStatus(). -->
     <style name="Text.SpotFix.Pill">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">@dimen/text_caption</item>
@@ -70,7 +65,6 @@
         <item name="android:drawableStart">@drawable/ic_dot</item>
     </style>
 
-    <!-- Small priority tag (signal-bars icon + label). Colors are set in UiUtils.bindPriority(). -->
     <style name="Text.SpotFix.Tag">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">@dimen/text_small</item>
@@ -83,7 +77,6 @@
         <item name="android:drawableStart">@drawable/ic_signal</item>
     </style>
 
-    <!-- ===================== BUTTONS ===================== -->
     <style name="Widget.SpotFix.Button.Primary" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/btn_primary_bg</item>
         <item name="android:textColor">@color/surface_white</item>
@@ -108,13 +101,11 @@
         <item name="iconTint">@color/ocean_cobalt</item>
     </style>
 
-    <!-- Cancel / No: hairline border -->
     <style name="Widget.SpotFix.Button.Neutral" parent="Widget.SpotFix.Button.Secondary">
         <item name="strokeColor">@color/hairline</item>
         <item name="android:textColor">@color/ink_secondary</item>
     </style>
 
-    <!-- Small secondary button used in headers (e.g. technician Log Out) -->
     <style name="Widget.SpotFix.Button.Small" parent="Widget.SpotFix.Button.Secondary">
         <item name="android:minHeight">40dp</item>
         <item name="android:textSize">@dimen/text_label</item>
@@ -123,7 +114,6 @@
         <item name="iconSize">@dimen/icon_medium</item>
     </style>
 
-    <!-- ===================== TEXT FIELDS ===================== -->
     <style name="Widget.SpotFix.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxCornerRadiusTopStart">@dimen/radius_field</item>
         <item name="boxCornerRadiusTopEnd">@dimen/radius_field</item>
@@ -133,11 +123,9 @@
         <item name="boxStrokeWidth">@dimen/stroke_thin</item>
         <item name="boxStrokeWidthFocused">@dimen/stroke_focused</item>
         <item name="boxBackgroundColor">@color/surface_white</item>
-        <!-- Labels are separate TextViews above the field (like the Figma), so no floating hint. -->
         <item name="hintEnabled">false</item>
     </style>
 
-    <!-- ===================== CHIPS ===================== -->
     <style name="Widget.SpotFix.Chip.Filter" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_bg</item>
         <item name="chipStrokeColor">@color/chip_stroke</item>
@@ -149,7 +137,6 @@
         <item name="android:checkable">true</item>
     </style>
 
-    <!-- ===================== URGENCY (RadioButton styled as a pill) ===================== -->
     <style name="Widget.SpotFix.UrgencyOption" parent="Widget.Material3.CompoundButton.RadioButton">
         <item name="android:button">@null</item>
         <item name="buttonCompat">@null</item>
@@ -169,7 +156,6 @@
         <item name="android:textSize">@dimen/text_label</item>
     </style>
 
-    <!-- ===================== CARDS ===================== -->
     <style name="Widget.SpotFix.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/surface_white</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
@@ -183,7 +169,6 @@
         <item name="strokeWidth">@dimen/stroke_thin</item>
     </style>
 
-    <!-- ===================== BOTTOM NAVIGATION (floating white pill) ===================== -->
     <style name="Widget.SpotFix.BottomNav" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@drawable/bg_nav_pill</item>
         <item name="backgroundTint">@color/surface_white</item>
@@ -209,7 +194,6 @@
         <item name="android:fontFamily">sans-serif</item>
     </style>
 
-    <!-- ===================== SHAPES ===================== -->
     <style name="ShapeAppearance.SpotFix.Rounded" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/radius_field</item>
