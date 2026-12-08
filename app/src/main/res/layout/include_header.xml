@@ -14,10 +14,8 @@
     <ImageView
         android:layout_width="@dimen/app_icon_size"
         android:layout_height="@dimen/app_icon_size"
-        android:background="@drawable/bg_app_icon"
         android:contentDescription="@string/cd_app_logo"
-        android:padding="@dimen/app_icon_padding"
-        android:src="@drawable/ic_app_logo" />
+        android:src="@drawable/spotfix_logo" />
 
     <TextView
         android:id="@+id/tv_wordmark"
