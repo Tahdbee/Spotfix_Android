@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-   Backup rules for Android 11 (API 30) and lower.
-   Backs up user data (shared preferences, databases, general files)
-   while excluding local user photos stored in internal files/photos/.
--->
 <full-backup-content>
-    <!-- Include user shared preferences -->
     <include domain="sharedpref" path="."/>
-
-    <!-- Include local SQLite/Room databases -->
     <include domain="database" path="."/>
-
-    <!-- Include general files in internal storage -->
     <include domain="file" path="."/>
-
-    <!-- Exclude local photos directory (files/photos/) -->
     <exclude domain="file" path="photos"/>
 </full-backup-content>
