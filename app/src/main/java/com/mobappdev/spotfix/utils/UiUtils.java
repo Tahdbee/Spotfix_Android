@@ -33,7 +33,6 @@ import java.util.Locale;
 
 public final class UiUtils {
 
-    /** Font for the italic accent word in titles ("Spot*Fix*", "User *Profile*"). TODO(Abyan): final font */
     public static final String ACCENT_FONT_FAMILY = "serif";
 
     private UiUtils() {
@@ -41,10 +40,6 @@ public final class UiUtils {
 
     // ---------------- Screen setup ----------------
 
-    /**
-     * Draws the app behind the status/navigation bars (required on new Android versions)
-     * and adds padding to {@code root} so nothing is hidden behind them or the keyboard.
-     */
     public static void setupEdgeToEdge(AppCompatActivity activity, View root) {
         EdgeToEdge.enable(activity);
         WindowInsetsControllerCompat controller =
@@ -66,7 +61,6 @@ public final class UiUtils {
         });
     }
 
-    /** Fills the shared header (include_header.xml): wordmark + user chip. */
     public static void bindHeader(Activity activity, User user) {
         TextView wordmark = activity.findViewById(R.id.tv_wordmark);
         if (wordmark != null) {
@@ -85,7 +79,6 @@ public final class UiUtils {
 
     // ---------------- Text ----------------
 
-    /** Makes {@code accentPart} inside {@code full} italic serif, e.g. accent("User Profile", "Profile"). */
     public static CharSequence accent(String full, String accentPart) {
         if (full == null) return "";
         if (accentPart == null || accentPart.isEmpty()) return full;
@@ -98,13 +91,11 @@ public final class UiUtils {
         return text;
     }
 
-    /** Sets a title from a string resource with its accent word, e.g. "My *Report*". */
     public static void setAccentTitle(TextView view, @StringRes int fullRes, @StringRes int accentRes) {
         Context c = view.getContext();
         view.setText(accent(c.getString(fullRes), c.getString(accentRes)));
     }
 
-    /** "Selly Putri" -> "SP", "ray" -> "R". */
     public static String initials(String name) {
         if (name == null || name.trim().isEmpty()) return "?";
         String[] parts = name.trim().split("\\s+");
@@ -115,7 +106,6 @@ public final class UiUtils {
         return sb.toString().toUpperCase(Locale.getDefault());
     }
 
-    /** Short ID for display: Firestore IDs are long, so only the first 6 characters are shown. */
     public static String reportLabel(Context context, String id) {
         String shortId = id == null ? "" : (id.length() <= 6 ? id : id.substring(0, 6).toUpperCase(Locale.US));
         return context.getString(R.string.report_id, shortId);
@@ -150,7 +140,6 @@ public final class UiUtils {
 
     // ---------------- Pills & tags ----------------
 
-    /** Status pill: Submitted (blue) / In Progress (amber) / Completed (green). */
     public static void bindStatus(TextView pill, String status) {
         int bg;
         int textColor;
@@ -168,7 +157,6 @@ public final class UiUtils {
         pill.setText(statusLabel(pill.getContext(), status));
     }
 
-    /** Priority tag: High / Medium / Low with a signal-bars icon. */
     public static void bindPriority(TextView tag, String urgency) {
         int bg;
         int textColor;
@@ -195,7 +183,6 @@ public final class UiUtils {
 
     // ---------------- Forms ----------------
 
-    /** Shows an error message in a small error TextView. Pass 0 to hide it. */
     public static void showError(TextView errorView, @StringRes int messageRes) {
         if (messageRes == 0) {
             errorView.setText(null);
@@ -206,13 +193,11 @@ public final class UiUtils {
         }
     }
 
-    /** Disables a button and shows "Please wait…" while something is loading. */
     public static void setLoading(MaterialButton button, boolean loading, @StringRes int normalText) {
         button.setEnabled(!loading);
         button.setText(loading ? R.string.loading : normalText);
     }
 
-    /** Fills one include_info_row.xml row. */
     public static void bindInfoRow(View row, @StringRes int labelRes, CharSequence value) {
         ((TextView) row.findViewById(R.id.tv_info_label)).setText(labelRes);
         ((TextView) row.findViewById(R.id.tv_info_value)).setText(value);

@@ -23,20 +23,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/**
- * All photo code in ONE place: saving camera/gallery photos, uploading, and showing them.
- *
- * Photo storage is still TBD (Firebase Storage needs the Blaze plan). Right now photos are only
- * saved on the phone and the local file path is used as the "photoUrl".
- * TODO(Ray): implement uploadPhoto() with the chosen storage, and load http URLs in loadInto()
- *            (e.g. add the Glide library).
- */
 public final class PhotoHelper {
 
     private static final int MAX_STORED_SIDE_PX = 2048;
     private static final int JPEG_QUALITY = 85;
 
-    /** Small memory cache so list thumbnails don't get decoded again on every scroll. */
     private static final LruCache<String, Bitmap> CACHE =
             new LruCache<String, Bitmap>((int) (Runtime.getRuntime().maxMemory() / 1024 / 8)) {
                 @Override
@@ -48,7 +39,6 @@ public final class PhotoHelper {
     private PhotoHelper() {
     }
 
-    /** Creates an empty file in the app's private "photos" folder. */
     public static File createPhotoFile(Context context, String extension) throws IOException {
         File dir = new File(context.getFilesDir(), "photos");
         if (!dir.exists() && !dir.mkdirs()) {
@@ -57,7 +47,6 @@ public final class PhotoHelper {
         return new File(dir, "photo_" + System.currentTimeMillis() + "." + extension);
     }
 
-    /** A content:// Uri the camera app is allowed to write into (see res/xml/file_paths.xml). */
     public static Uri getShareableUri(Context context, File file) {
         return FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", file);
     }
@@ -83,7 +72,6 @@ public final class PhotoHelper {
         return uri.getLastPathSegment();
     }
 
-    /** Copies a picked photo into the app's own storage, so it can still be read later. */
     public static File copyToAppStorage(Context context, Uri uri, String extension) throws IOException {
         File target = createPhotoFile(context, extension);
         try (InputStream in = context.getContentResolver().openInputStream(uri);
@@ -100,7 +88,6 @@ public final class PhotoHelper {
         return target;
     }
 
-    /** Makes a camera photo smaller (max 2048 px, JPEG) and fixes its rotation. */
     public static void shrinkJpeg(File file) throws IOException {
         Bitmap bitmap = decodeSampled(file.getAbsolutePath(), MAX_STORED_SIDE_PX);
         if (bitmap == null) {
@@ -112,18 +99,12 @@ public final class PhotoHelper {
         bitmap.recycle();
     }
 
-    /**
-     * Uploads the photo and returns its URL.
-     * TODO(Ray): upload to the chosen storage (Firebase Storage / other) and return the download URL.
-     */
     public static void uploadPhoto(Context context, String localPath, DataCallback<String> callback) {
         callback.onSuccess(localPath);
     }
 
-    /** Shows a photo (local path) in an ImageView, or a placeholder icon if there is none. */
     public static void loadInto(ImageView imageView, String pathOrUrl) {
         if (pathOrUrl == null || pathOrUrl.isEmpty() || pathOrUrl.startsWith("http")) {
-            // TODO(Ray): load http URLs with Glide once photos are uploaded
             showPlaceholder(imageView);
             return;
         }
@@ -153,7 +134,6 @@ public final class PhotoHelper {
         imageView.setImageResource(R.drawable.ic_image);
     }
 
-    /** Decodes a file at a reduced size (big camera photos can crash an ImageView). */
     private static Bitmap decodeSampled(String path, int requestedSize) {
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
@@ -200,7 +180,7 @@ public final class PhotoHelper {
                     return 0;
             }
         } catch (IOException e) {
-            return 0; // e.g. PNG files have no EXIF data
+            return 0;
         }
     }
 }

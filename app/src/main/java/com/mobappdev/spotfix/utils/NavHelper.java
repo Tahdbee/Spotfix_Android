@@ -36,13 +36,6 @@ public final class NavHelper {
         from.finish();
     }
 
-    /**
-     * Sets up the reporter bottom navigation (Home, New Report, History, Profile).
-     *
-     * @param selectedItem the tab to highlight on this screen
-     * @param isTabScreen  true for the 4 tab screens; false for screens opened from a tab
-     *                     (e.g. Report Detail), where tapping the highlighted tab should still navigate
-     */
     public static void setupReporterNav(Activity activity, BottomNavigationView nav,
                                         @IdRes int selectedItem, boolean isTabScreen) {
         nav.setSelectedItemId(selectedItem);
