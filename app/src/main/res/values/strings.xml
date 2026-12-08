@@ -3,6 +3,7 @@
     <string name="wordmark_accent">Fix</string>
     <string name="tagline">Every complaint spot, fixed with no delay.</string>
     <string name="loading">Please wait…</string>
+    <string name="register_success">Account created successfully</string>
 
     <!-- Auth -->
     <string name="tab_login">Log In</string>
