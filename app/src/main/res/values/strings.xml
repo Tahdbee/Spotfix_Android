@@ -157,4 +157,15 @@
     <string name="btn_no">No</string>
     <string name="report_deleted">Report deleted</string>
     <string name="error_delete_not_allowed">This report can no longer be deleted</string>
+
+    <!-- Discussion & Comments -->
+    <string name="title_discussion">Diskusi &amp; Follow-up</string>
+    <string name="subtitle_discussion">Tanyakan detail atau follow-up laporan di sini</string>
+    <string name="no_comments">Belum ada tanggapan atau pertanyaan follow-up.</string>
+    <string name="hint_comment">Tulis tanggapan atau pertanyaan follow-up…</string>
+    <string name="btn_send_comment">Kirim</string>
+    <string name="btn_reply">Balas</string>
+    <string name="replying_to">Membalas @%1$s</string>
+    <string name="comment_posted">Tanggapan berhasil dikirim</string>
+    <string name="error_comment_empty">Tulis tanggapan terlebih dahulu</string>
 </resources>

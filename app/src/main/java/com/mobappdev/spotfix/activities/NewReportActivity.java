@@ -279,6 +279,12 @@ public class NewReportActivity extends AppCompatActivity {
                 public void onSuccess(Report saved) {
                     if (isFinishing()) return;
                     Toast.makeText(NewReportActivity.this, R.string.report_submitted, Toast.LENGTH_SHORT).show();
+                    com.mobappdev.spotfix.utils.NotificationHelper.showNewComplaintNotification(
+                            NewReportActivity.this,
+                            saved.getId(),
+                            saved.getCategory(),
+                            saved.getReporterName()
+                    );
                     NavHelper.openTab(NewReportActivity.this, R.id.nav_history);
                 }
 

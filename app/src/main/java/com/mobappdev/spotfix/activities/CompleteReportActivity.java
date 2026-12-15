@@ -79,6 +79,12 @@ public class CompleteReportActivity extends AppCompatActivity {
                             public void onSuccess(Report report) {
                                 if (isFinishing()) return;
                                 Toast.makeText(CompleteReportActivity.this, R.string.report_completed, Toast.LENGTH_SHORT).show();
+                                com.mobappdev.spotfix.utils.NotificationHelper.showStatusNotification(
+                                        CompleteReportActivity.this,
+                                        reportId,
+                                        report.getCategory(),
+                                        UiUtils.statusLabel(CompleteReportActivity.this, Constants.STATUS_COMPLETED)
+                                );
                                 finish(); 
                             }
 

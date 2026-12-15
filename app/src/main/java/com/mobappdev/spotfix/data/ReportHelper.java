@@ -3,9 +3,11 @@ package com.mobappdev.spotfix.data;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.mobappdev.spotfix.R;
+import com.mobappdev.spotfix.models.Comment;
 import com.mobappdev.spotfix.models.Report;
 import com.mobappdev.spotfix.models.User;
 import com.mobappdev.spotfix.utils.Constants;
@@ -259,6 +261,74 @@ public class ReportHelper {
                     })
                     .addOnFailureListener(e -> callback.onError(R.string.error_generic));
         }).addOnFailureListener(e -> callback.onError(R.string.error_generic));
+    }
+
+    public void addComment(String reportId, Comment comment, DataCallback<Comment> callback) {
+        User user = AuthHelper.get().getCurrentUser();
+        if (user == null) {
+            callback.onError(R.string.error_not_logged_in);
+            return;
+        }
+        comment.setReportId(reportId);
+        comment.setUserId(user.getUid());
+        comment.setUserName(user.getName());
+        comment.setUserRole(user.getRole());
+        comment.setCreatedAt(new Date());
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("reportId", comment.getReportId());
+        data.put("userId", comment.getUserId());
+        data.put("userName", comment.getUserName());
+        data.put("userRole", comment.getUserRole());
+        data.put("text", comment.getText());
+        data.put("createdAt", comment.getCreatedAt());
+        data.put("parentCommentId", comment.getParentCommentId());
+        data.put("parentUserName", comment.getParentUserName());
+
+        complaints.document(reportId).collection("comments").add(data)
+                .addOnSuccessListener(ref -> {
+                    comment.setId(ref.getId());
+                    callback.onSuccess(comment);
+                })
+                .addOnFailureListener(e -> {
+                    android.util.Log.e("ReportHelper", "addComment failed", e);
+                    callback.onError(R.string.error_generic);
+                });
+    }
+
+    public void getComments(String reportId, DataCallback<List<Comment>> callback) {
+        if (AuthHelper.get().getCurrentUser() == null) {
+            callback.onError(R.string.error_not_logged_in);
+            return;
+        }
+        complaints.document(reportId).collection("comments")
+                .orderBy("createdAt", Query.Direction.ASCENDING)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    List<Comment> list = new ArrayList<>();
+                    for (QueryDocumentSnapshot doc : snapshot) {
+                        Comment c = doc.toObject(Comment.class);
+                        c.setId(doc.getId());
+                        list.add(c);
+                    }
+                    callback.onSuccess(list);
+                })
+                .addOnFailureListener(e -> complaints.document(reportId).collection("comments").get()
+                        .addOnSuccessListener(snapshot -> {
+                            List<Comment> list = new ArrayList<>();
+                            for (QueryDocumentSnapshot doc : snapshot) {
+                                Comment c = doc.toObject(Comment.class);
+                                c.setId(doc.getId());
+                                list.add(c);
+                            }
+                            Collections.sort(list, (a, b) -> {
+                                long ta = a.getCreatedAt() == null ? 0 : a.getCreatedAt().getTime();
+                                long tb = b.getCreatedAt() == null ? 0 : b.getCreatedAt().getTime();
+                                return Long.compare(ta, tb);
+                            });
+                            callback.onSuccess(list);
+                        })
+                        .addOnFailureListener(e2 -> callback.onError(R.string.error_generic)));
     }
 
     private static List<Report> toReports(QuerySnapshot snapshot) {

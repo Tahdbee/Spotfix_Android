@@ -3,27 +3,33 @@ package com.mobappdev.spotfix.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mobappdev.spotfix.R;
+import com.mobappdev.spotfix.adapters.CommentAdapter;
 import com.mobappdev.spotfix.data.AuthHelper;
 import com.mobappdev.spotfix.data.DataCallback;
 import com.mobappdev.spotfix.data.PhotoHelper;
 import com.mobappdev.spotfix.data.ReportHelper;
+import com.mobappdev.spotfix.models.Comment;
 import com.mobappdev.spotfix.models.Report;
 import com.mobappdev.spotfix.models.User;
 import com.mobappdev.spotfix.utils.Constants;
 import com.mobappdev.spotfix.utils.NavHelper;
+import com.mobappdev.spotfix.utils.NotificationHelper;
 import com.mobappdev.spotfix.utils.UiUtils;
 
-
-
+import java.util.List;
 
 public class ReportDetailActivity extends AppCompatActivity {
 
@@ -46,6 +52,18 @@ public class ReportDetailActivity extends AppCompatActivity {
     private User currentUser;
     private View[] stepDots;
     private View[] stepLines;
+
+    private View cardDiscussion;
+    private RecyclerView rvComments;
+    private TextView tvEmptyComments;
+    private View layoutReplyIndicator;
+    private TextView tvReplyIndicator;
+    private View btnCancelReply;
+    private EditText etCommentInput;
+    private MaterialButton btnSendComment;
+    private CommentAdapter commentAdapter;
+    private Comment replyToComment;
+    private Report currentReport;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +101,32 @@ public class ReportDetailActivity extends AppCompatActivity {
         btnDeleteReport = findViewById(R.id.btn_delete_report);
         stepDots = new View[]{findViewById(R.id.step_dot_1), findViewById(R.id.step_dot_2), findViewById(R.id.step_dot_3)};
         stepLines = new View[]{findViewById(R.id.step_line_1), findViewById(R.id.step_line_2)};
+
+        cardDiscussion = findViewById(R.id.card_discussion);
+        rvComments = findViewById(R.id.rv_comments);
+        tvEmptyComments = findViewById(R.id.tv_empty_comments);
+        layoutReplyIndicator = findViewById(R.id.layout_reply_indicator);
+        tvReplyIndicator = findViewById(R.id.tv_reply_indicator);
+        btnCancelReply = findViewById(R.id.btn_cancel_reply);
+        etCommentInput = findViewById(R.id.et_comment_input);
+        btnSendComment = findViewById(R.id.btn_send_comment);
+
+        if (!isTechnician && cardDiscussion != null) {
+            cardDiscussion.setVisibility(View.GONE);
+        }
+
+        if (rvComments != null) {
+            rvComments.setLayoutManager(new LinearLayoutManager(this));
+            commentAdapter = new CommentAdapter(this::onReplyCommentClicked);
+            rvComments.setAdapter(commentAdapter);
+        }
+
+        if (btnCancelReply != null) {
+            btnCancelReply.setOnClickListener(v -> clearReplyState());
+        }
+        if (btnSendComment != null) {
+            btnSendComment.setOnClickListener(v -> sendComment());
+        }
 
         TextView tvBack = findViewById(R.id.tv_back);
         tvBack.setText(isTechnician ? R.string.back_to_reports : R.string.back_to_history);
@@ -122,6 +166,12 @@ public class ReportDetailActivity extends AppCompatActivity {
                         .setPositiveButton(R.string.btn_yes, (dialog, which) -> deleteReport())
                         .setNegativeButton(R.string.btn_no, null)
                         .show());
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                androidx.core.app.ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 101);
+            }
+        }
     }
 
     @Override
@@ -135,7 +185,9 @@ public class ReportDetailActivity extends AppCompatActivity {
             @Override
             public void onSuccess(Report report) {
                 if (isFinishing()) return;
+                currentReport = report;
                 bind(report);
+                loadComments();
             }
 
             @Override
@@ -143,6 +195,114 @@ public class ReportDetailActivity extends AppCompatActivity {
                 if (isFinishing()) return;
                 Toast.makeText(ReportDetailActivity.this, messageRes, Toast.LENGTH_SHORT).show();
                 finish();
+            }
+        });
+    }
+
+    private void loadComments() {
+        ReportHelper.get().getComments(reportId, new DataCallback<List<Comment>>() {
+            @Override
+            public void onSuccess(List<Comment> result) {
+                if (isFinishing()) return;
+                boolean hasTechComment = false;
+                if (result != null) {
+                    for (Comment c : result) {
+                        if (Constants.ROLE_TECHNICIAN.equals(c.getUserRole())) {
+                            hasTechComment = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!isTechnician && !hasTechComment) {
+                    if (cardDiscussion != null) cardDiscussion.setVisibility(View.GONE);
+                    return;
+                }
+
+                if (cardDiscussion != null) cardDiscussion.setVisibility(View.VISIBLE);
+
+                if (result == null || result.isEmpty()) {
+                    if (tvEmptyComments != null) tvEmptyComments.setVisibility(View.VISIBLE);
+                    if (rvComments != null) rvComments.setVisibility(View.GONE);
+                } else {
+                    if (tvEmptyComments != null) tvEmptyComments.setVisibility(View.GONE);
+                    if (rvComments != null) rvComments.setVisibility(View.VISIBLE);
+                    if (commentAdapter != null) commentAdapter.submitList(result);
+                }
+            }
+
+            @Override
+            public void onError(int messageRes) {
+                if (isFinishing()) return;
+                if (!isTechnician) {
+                    if (cardDiscussion != null) cardDiscussion.setVisibility(View.GONE);
+                } else {
+                    if (cardDiscussion != null) cardDiscussion.setVisibility(View.VISIBLE);
+                    if (tvEmptyComments != null) tvEmptyComments.setVisibility(View.VISIBLE);
+                    if (rvComments != null) rvComments.setVisibility(View.GONE);
+                }
+            }
+        });
+    }
+
+    private void onReplyCommentClicked(Comment comment) {
+        replyToComment = comment;
+        if (layoutReplyIndicator != null) layoutReplyIndicator.setVisibility(View.VISIBLE);
+        if (tvReplyIndicator != null) {
+            tvReplyIndicator.setText(getString(R.string.replying_to, comment.getUserName()));
+        }
+        if (etCommentInput != null) {
+            etCommentInput.requestFocus();
+        }
+    }
+
+    private void clearReplyState() {
+        replyToComment = null;
+        if (layoutReplyIndicator != null) layoutReplyIndicator.setVisibility(View.GONE);
+        if (tvReplyIndicator != null) tvReplyIndicator.setText("");
+    }
+
+    private void sendComment() {
+        if (etCommentInput == null) return;
+        String text = etCommentInput.getText() != null ? etCommentInput.getText().toString().trim() : "";
+        if (text.isEmpty()) {
+            Toast.makeText(this, R.string.error_comment_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        UiUtils.setLoading(btnSendComment, true, R.string.btn_send_comment);
+        Comment comment = new Comment();
+        comment.setText(text);
+        if (replyToComment != null) {
+            comment.setParentCommentId(replyToComment.getId());
+            comment.setParentUserName(replyToComment.getUserName());
+        }
+
+        ReportHelper.get().addComment(reportId, comment, new DataCallback<Comment>() {
+            @Override
+            public void onSuccess(Comment newComment) {
+                if (isFinishing()) return;
+                UiUtils.setLoading(btnSendComment, false, R.string.btn_send_comment);
+                etCommentInput.setText("");
+                boolean isReply = replyToComment != null;
+                clearReplyState();
+                Toast.makeText(ReportDetailActivity.this, R.string.comment_posted, Toast.LENGTH_SHORT).show();
+                loadComments();
+
+                NotificationHelper.showCommentNotification(
+                        ReportDetailActivity.this,
+                        reportId,
+                        currentUser.getName(),
+                        text,
+                        isReply
+                );
+            }
+
+            @Override
+            public void onError(int messageRes) {
+                if (isFinishing()) return;
+                UiUtils.setLoading(btnSendComment, false, R.string.btn_send_comment);
+                Toast.makeText(ReportDetailActivity.this, messageRes, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -212,6 +372,12 @@ public class ReportDetailActivity extends AppCompatActivity {
                         UiUtils.setLoading(btnStartRepair, false, R.string.btn_start_repair);
                         Toast.makeText(ReportDetailActivity.this, R.string.status_updated, Toast.LENGTH_SHORT).show();
                         bind(report);
+                        NotificationHelper.showStatusNotification(
+                                ReportDetailActivity.this,
+                                reportId,
+                                report.getCategory(),
+                                UiUtils.statusLabel(ReportDetailActivity.this, Constants.STATUS_IN_PROGRESS)
+                        );
                     }
 
                     @Override
@@ -222,6 +388,7 @@ public class ReportDetailActivity extends AppCompatActivity {
                     }
                 });
     }
+
     private void deleteReport() {
         UiUtils.setLoading(btnDeleteReport, true, R.string.btn_delete_report);
         ReportHelper.get().deleteReport(reportId, new DataCallback<Void>() {

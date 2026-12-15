@@ -14,6 +14,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.mobappdev.spotfix.utils.NotificationHelper.createNotificationChannels(this);
         AuthHelper.get().restoreSession(new DataCallback<User>() {
             @Override
             public void onSuccess(User user) {
